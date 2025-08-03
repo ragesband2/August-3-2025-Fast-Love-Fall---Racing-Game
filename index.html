@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast Love Fall - Racing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            color: white;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 900px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(90deg, rgba(255, 107, 107, 0.2), rgba(76, 217, 100, 0.2));
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            letter-spacing: 1px;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 10px;
+            min-width: 80px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .game-board {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            background: #0a0a0a;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 3px solid #333;
+        }
+
+        .track {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, #222 2px, transparent 2px),
+                linear-gradient(#222 2px, transparent 2px);
+            background-size: 40px 40px;
+        }
+
+        .wall {
+            position: absolute;
+            background: linear-gradient(135deg, #444, #666);
+            border: 1px solid #555;
+            border-radius: 5px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .checkpoint {
+            position: absolute;
+            width: 80px;
+            height: 15px;
+            background: linear-gradient(90deg, transparent, #4ecdc4, transparent);
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.7);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .finish-line {
+            position: absolute;
+            width: 100%;
+            height: 15px;
+            background: repeating-linear-gradient(
+                90deg,
+                #000,
+                #000 10px,
+                #fff 10px,
+                #fff 20px
+            );
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+
+        .player, .enemy {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            transition: all 0.08s ease;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+
+        .player {
+            background: radial-gradient(circle, rgba(76, 217, 100, 0.9), rgba(76, 217, 100, 0.5));
+            box-shadow: 0 0 20px #4cd964, inset 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .enemy {
+            background: radial-gradient(circle, rgba(255, 59, 48, 0.9), rgba(255, 59, 48, 0.5));
+            box-shadow: 0 0 20px #ff3b30, inset 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #ff5252, #ff3838);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+        }
+
+        .game-over, .level-complete {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .game-over h2, .level-complete h2 {
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        .game-over h2 {
+            color: #ff3b30;
+            animation: pulse 1s infinite;
+        }
+
+        .level-complete h2 {
+            color: #4cd964;
+            animation: pulse 1s infinite;
+        }
+
+        .game-over p, .level-complete p {
+            font-size: 24px;
+            margin-bottom: 30px;
+            max-width: 80%;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .timer {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            z-index: 20;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+        }
+
+        .life {
+            color: #ff3b30;
+            text-shadow: 0 0 5px rgba(255, 59, 48, 0.7);
+        }
+
+        .exes-indicator {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            z-index: 20;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .speed-indicator {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            z-index: 20;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                width: 95%;
+                padding: 15px;
+            }
+            
+            .game-title {
+                font-size: 24px;
+            }
+            
+            .game-board {
+                height: 450px;
+            }
+            
+            .player, .enemy {
+                width: 40px;
+                height: 40px;
+                font-size: 24px;
+            }
+            
+            .game-stats {
+                gap: 15px;
+            }
+            
+            .stat {
+                min-width: 60px;
+                padding: 8px 10px;
+            }
+            
+            .stat-value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-title">Fast Love Fall</div>
+            <div class="game-stats">
+                <div class="stat">
+                    <div class="stat-label">Level</div>
+                    <div class="stat-value" id="level">1</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Lives</div>
+                    <div class="stat-value life" id="lives">3</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Wins</div>
+                    <div class="stat-value" id="wins">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="message" id="message">Move your mouse to control the car. Avoid walls and beat your exes to the finish line!</div>
+        
+        <div class="game-board" id="gameBoard">
+            <div class="track"></div>
+            <div class="timer" id="timer">Time: 0s</div>
+            <div class="exes-indicator" id="exesIndicator">Exes: 2</div>
+            <div class="speed-indicator" id="speedIndicator">Speed: Normal</div>
+            <div class="player" id="player">🚗</div>
+            <div class="enemy" id="enemy1">🚙</div>
+            <div class="enemy" id="enemy2">🚕</div>
+            
+            <div class="game-over hidden" id="gameOver">
+                <h2>Game Over!</h2>
+                <p>You couldn't move on from your exes. Try again to prove you're stronger!</p>
+                <button class="btn" id="restartBtn">Try Again</button>
+            </div>
+            
+            <div class="level-complete hidden" id="levelComplete">
+                <h2>Level Complete!</h2>
+                <p>Congratulations! You're one step closer to moving on completely!</p>
+                <button class="btn" id="nextLevelBtn">Next Level</button>
+            </div>
+        </div>
+        
+        <div class="game-controls">
+            <button class="btn" id="startBtn">Start Game</button>
+            <button class="btn" id="soundBtn">Sound: ON</button>
+            <button class="btn" id="pauseBtn">Pause</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game elements
+            const gameBoard = document.getElementById('gameBoard');
+            const player = document.getElementById('player');
+            const enemy1 = document.getElementById('enemy1');
+            const enemy2 = document.getElementById('enemy2');
+            const messageEl = document.getElementById('message');
+            const levelEl = document.getElementById('level');
+            const livesEl = document.getElementById('lives');
+            const winsEl = document.getElementById('wins');
+            const timerEl = document.getElementById('timer');
+            const exesIndicatorEl = document.getElementById('exesIndicator');
+            const speedIndicatorEl = document.getElementById('speedIndicator');
+            const startBtn = document.getElementById('startBtn');
+            const soundBtn = document.getElementById('soundBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const nextLevelBtn = document.getElementById('nextLevelBtn');
+            const gameOverEl = document.getElementById('gameOver');
+            const levelCompleteEl = document.getElementById('levelComplete');
+
+            // Game state
+            let gameState = {
+                level: 1,
+                lives: 3,
+                wins: 0,
+                gameRunning: false,
+                gamePaused: false,
+                playerPosition: { x: 50, y: 480 },
+                enemy1Position: { x: 100, y: 480 },
+                enemy2Position: { x: 150, y: 480 },
+                checkpoints: [],
+                walls: [],
+                timer: 0,
+                timerInterval: null,
+                soundEnabled: true,
+                checkpointsPassed: 0,
+                finished: false,
+                winner: null,
+                enemyCount: 2,
+                playerSpeed: 0,
+                lastPosition: { x: 50, y: 480 }
+            };
+
+            // Audio context for sound effects
+            let audioContext;
+            
+            // Initialize audio context
+            function initAudio() {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            // Create sound effects
+            function playSound(type) {
+                if (!gameState.soundEnabled || !audioContext) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                switch(type) {
+                    case 'engine':
+                        // Broom sound effect
+                        oscillator.type = 'sawtooth';
+                        oscillator.frequency.setValueAtTime(80, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(120, audioContext.currentTime + 0.1);
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.2);
+                        break;
+                        
+                    case 'collision':
+                        // Wall collision sound
+                        oscillator.type = 'square';
+                        oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.1);
+                        gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.2);
+                        break;
+                        
+                    case 'checkpoint':
+                        // Checkpoint sound
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                        gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                        break;
+                        
+                    case 'win':
+                        // Victory sound
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                        oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.3); // C6
+                        gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
+                        gainNode.gain.setValueAtTime(0.5, audioContext.currentTime + 0.3);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.8);
+                        break;
+                        
+                    case 'lose':
+                        // Lose sound
+                        oscillator.type = 'triangle';
+                        oscillator.frequency.setValueAtTime(440, audioContext.currentTime); // A4
+                        oscillator.frequency.exponentialRampToValueAtTime(220, audioContext.currentTime + 0.3); // A3
+                        gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.5);
+                        break;
+                        
+                    case 'gameOver':
+                        // Game over sound
+                        oscillator.type = 'sawtooth';
+                        oscillator.frequency.setValueAtTime(220, audioContext.currentTime); // A3
+                        oscillator.frequency.exponentialRampToValueAtTime(110, audioContext.currentTime + 0.5); // A2
+                        gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.8);
+                        break;
+                }
+            }
+
+            // Level configurations
+            const levels = [];
+            
+            // Generate 100 levels with increasing difficulty
+            for (let i = 1; i <= 100; i++) {
+                levels.push({
+                    number: i,
+                    walls: generateWalls(i),
+                    checkpoints: generateCheckpoints(i),
+                    timeLimit: 60 + (i * 1.5), // Increasing time limit
+                    enemySpeed: 1.2 + (i * 0.08), // Increasing enemy speed
+                    enemyCount: Math.min(2 + Math.floor(i / 10), 5) // More enemies at higher levels
+                });
+            }
+
+            // Generate walls based on level
+            function generateWalls(level) {
+                const walls = [];
+                const complexity = Math.min(level + 5, 30); // Cap complexity
+                
+                // Border walls
+                walls.push({ x: 0, y: 0, width: 900, height: 20 });
+                walls.push({ x: 0, y: 0, width: 20, height: 550 });
+                walls.push({ x: 880, y: 0, width: 20, height: 550 });
+                walls.push({ x: 0, y: 530, width: 900, height: 20 });
+                
+                // Random obstacles based on level
+                for (let i = 0; i < complexity; i++) {
+                    const width = 40 + Math.random() * 120;
+                    const height = 20 + Math.random() * 100;
+                    const x = 40 + Math.random() * 750;
+                    const y = 40 + Math.random() * 450;
+                    
+                    // Ensure walls don't overlap start/finish areas
+                    if (y > 100 || y < 450) {
+                        walls.push({ x, y, width, height });
+                    }
+                }
+                
+                // Add maze-like structures for higher levels
+                if (level > 10) {
+                    for (let i = 0; i < Math.floor(level / 5); i++) {
+                        const mazeX = 100 + Math.random() * 600;
+                        const mazeY = 100 + Math.random() * 350;
+                        
+                        // Create a small maze structure
+                        walls.push({ x: mazeX, y: mazeY, width: 20, height: 100 });
+                        walls.push({ x: mazeX + 80, y: mazeY, width: 20, height: 100 });
+                        walls.push({ x: mazeX, y: mazeY, width: 100, height: 20 });
+                        walls.push({ x: mazeX, y: mazeY + 80, width: 100, height: 20 });
+                    }
+                }
+                
+                return walls;
+            }
+
+            // Generate checkpoints based on level
+            function generateCheckpoints(level) {
+                const checkpoints = [];
+                const numCheckpoints = Math.min(3 + Math.floor(level / 3), 12);
+                
+                for (let i = 1; i <= numCheckpoints; i++) {
+                    const x = 100 + (700 / (numCheckpoints + 1)) * i;
+                    const y = 50 + Math.random() * 450;
+                    checkpoints.push({ x, y, passed: false });
+                }
+                
+                return checkpoints;
+            }
+
+            // Initialize game
+            function initGame() {
+                // Clear existing walls and checkpoints
+                document.querySelectorAll('.wall, .checkpoint, .finish-line').forEach(el => el.remove());
+                
+                // Get current level config
+                const levelConfig = levels[gameState.level - 1];
+                gameState.enemyCount = levelConfig.enemyCount;
+                
+                // Update UI
+                exesIndicatorEl.textContent = `Exes: ${gameState.enemyCount}`;
+                
+                // Create walls
+                gameState.walls = levelConfig.walls;
+                gameState.walls.forEach(wall => {
+                    const wallEl = document.createElement('div');
+                    wallEl.className = 'wall';
+                    wallEl.style.left = `${wall.x}px`;
+                    wallEl.style.top = `${wall.y}px`;
+                    wallEl.style.width = `${wall.width}px`;
+                    wallEl.style.height = `${wall.height}px`;
+                    gameBoard.appendChild(wallEl);
+                });
+                
+                // Create checkpoints
+                gameState.checkpoints = levelConfig.checkpoints;
+                gameState.checkpoints.forEach(checkpoint => {
+                    const checkpointEl = document.createElement('div');
+                    checkpointEl.className = 'checkpoint';
+                    checkpointEl.style.left = `${checkpoint.x}px`;
+                    checkpointEl.style.top = `${checkpoint.y}px`;
+                    gameBoard.appendChild(checkpointEl);
+                });
+                
+                // Create finish line
+                const finishLine = document.createElement('div');
+                finishLine.className = 'finish-line';
+                finishLine.style.top = '30px';
+                finishLine.style.left = '0px';
+                gameBoard.appendChild(finishLine);
+                
+                // Reset positions
+                gameState.playerPosition = { x: 50, y: 480 };
+                gameState.enemy1Position = { x: 100, y: 480 };
+                gameState.enemy2Position = { x: 150, y: 480 };
+                gameState.checkpointsPassed = 0;
+                gameState.finished = false;
+                gameState.winner = null;
+                gameState.timer = 0;
+                gameState.lastPosition = { x: 50, y: 480 };
+                
+                // Update display
+                updatePositions();
+                levelEl.textContent = gameState.level;
+                livesEl.textContent = gameState.lives;
+                winsEl.textContent = gameState.wins;
+                
+                // Reset checkpoints
+                gameState.checkpoints.forEach(checkpoint => checkpoint.passed = false);
+                
+                // Update speed indicator
+                updateSpeedIndicator();
+            }
+
+            // Update positions on screen
+            function updatePositions() {
+                player.style.left = `${gameState.playerPosition.x}px`;
+                player.style.top = `${gameState.playerPosition.y}px`;
+                enemy1.style.left = `${gameState.enemy1Position.x}px`;
+                enemy1.style.top = `${gameState.enemy1Position.y}px`;
+                enemy2.style.left = `${gameState.enemy2Position.x}px`;
+                enemy2.style.top = `${gameState.enemy2Position.y}px`;
+                
+                // Show/hide enemies based on count
+                enemy1.style.display = gameState.enemyCount >= 1 ? 'flex' : 'none';
+                enemy2.style.display = gameState.enemyCount >= 2 ? 'flex' : 'none';
+            }
+
+            // Update speed indicator
+            function updateSpeedIndicator() {
+                const levelConfig = levels[gameState.level - 1];
+                let speedText = 'Normal';
+                
+                if (levelConfig.enemySpeed > 3) {
+                    speedText = 'Insane';
+                } else if (levelConfig.enemySpeed > 2.5) {
+                    speedText = 'Extreme';
+                } else if (levelConfig.enemySpeed > 2) {
+                    speedText = 'Very Fast';
+                } else if (levelConfig.enemySpeed > 1.5) {
+                    speedText = 'Fast';
+                }
+                
+                speedIndicatorEl.textContent = `Speed: ${speedText}`;
+            }
+
+            // Start the game
+            function startGame() {
+                if (gameState.gameRunning) return;
+                
+                initAudio();
+                gameState.gameRunning = true;
+                gameState.gamePaused = false;
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                messageEl.textContent = "Race started! Beat your exes to the finish line!";
+                
+                // Start timer
+                gameState.timerInterval = setInterval(() => {
+                    if (!gameState.gamePaused) {
+                        gameState.timer++;
+                        timerEl.textContent = `Time: ${gameState.timer}s`;
+                    }
+                }, 1000);
+                
+                // Start enemy movement
+                moveEnemies();
+                
+                // Play sound
+                playSound('engine');
+                
+                // AI message
+                speakMessage("Race started! Beat your exes to the finish line!");
+            }
+
+            // Move enemies (AI)
+            function moveEnemies() {
+                if (!gameState.gameRunning || gameState.finished || gameState.gamePaused) return;
+                
+                const levelConfig = levels[gameState.level - 1];
+                const speed = levelConfig.enemySpeed;
+                
+                // Move enemies with AI
+                if (gameState.enemyCount >= 1) {
+                    moveEnemy(enemy1, gameState.enemy1Position, speed, 1);
+                }
+                if (gameState.enemyCount >= 2) {
+                    moveEnemy(enemy2, gameState.enemy2Position, speed * 0.9, 2);
+                }
+                
+                requestAnimationFrame(moveEnemies);
+            }
+
+            // Move individual enemy with smarter AI
+            function moveEnemy(enemyElement, position, baseSpeed, enemyId) {
+                // Target is the finish line (top of screen)
+                const targetX = 450;
+                const targetY = 40;
+                
+                // Calculate direction to target
+                const dx = targetX - position.x;
+                const dy = targetY - position.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 5) {
+                    // Normalize direction
+                    let dirX = dx / distance;
+                    let dirY = dy / distance;
+                    
+                    // Add some randomness to make it less predictable
+                    if (Math.random() < 0.1) {
+                        dirX += (Math.random() - 0.5) * 0.5;
+                        dirY += (Math.random() - 0.5) * 0.5;
+                        
+                        // Renormalize
+                        const length = Math.sqrt(dirX * dirX + dirY * dirY);
+                        dirX /= length;
+                        dirY /= length;
+                    }
+                    
+                    // Calculate new position
+                    let newX = position.x + dirX * baseSpeed;
+                    let newY = position.y + dirY * baseSpeed;
+                    
+                    // Check for wall collision
+                    if (!checkWallCollision(newX, newY, 50, 50)) {
+                        position.x = newX;
+                        position.y = newY;
+                    } else {
+                        // Try to move around the wall
+                        const attempts = [
+                            { x: position.x + dirX * baseSpeed, y: position.y },
+                            { x: position.x, y: position.y + dirY * baseSpeed },
+                            { x: position.x - dirY * baseSpeed, y: position.y + dirX * baseSpeed },
+                            { x: position.x + dirY * baseSpeed, y: position.y - dirX * baseSpeed }
+                        ];
+                        
+                        for (const attempt of attempts) {
+                            if (!checkWallCollision(attempt.x, attempt.y, 50, 50)) {
+                                position.x = attempt.x;
+                                position.y = attempt.y;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // Check for checkpoints
+                    checkCheckpointCollision(position, enemyElement);
+                    
+                    // Check if reached finish line
+                    if (position.y <= 40 && !gameState.finished) {
+                        finishRace(enemyElement);
+                    }
+                    
+                    // Play engine sound occasionally
+                    if (Math.random() < 0.02) {
+                        playSound('engine');
+                    }
+                }
+            }
+
+            // Check for wall collision
+            function checkWallCollision(x, y, width, height) {
+                for (const wall of gameState.walls) {
+                    if (
+                        x < wall.x + wall.width &&
+                        x + width > wall.x &&
+                        y < wall.y + wall.height &&
+                        y + height > wall.y
+                    ) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // Check for checkpoint collision
+            function checkCheckpointCollision(position, element) {
+                for (let i = 0; i < gameState.checkpoints.length; i++) {
+                    const checkpoint = gameState.checkpoints[i];
+                    if (!checkpoint.passed) {
+                        if (
+                            position.x < checkpoint.x + 80 &&
+                            position.x + 50 > checkpoint.x &&
+                            position.y < checkpoint.y + 15 &&
+                            position.y + 50 > checkpoint.y
+                        ) {
+                            checkpoint.passed = true;
+                            if (element === player) {
+                                gameState.checkpointsPassed++;
+                                playSound('checkpoint');
+                                speakMessage("Checkpoint passed! Keep going!");
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Finish race
+            function finishRace(element) {
+                if (gameState.finished) return;
+                
+                gameState.finished = true;
+                
+                if (element === player) {
+                    gameState.winner = 'player';
+                    gameState.wins++;
+                    winsEl.textContent = gameState.wins;
+                    messageEl.textContent = "You won! You're moving on from your exes!";
+                    playSound('win');
+                    speakMessage("Congratulations! You won this race and you're moving on! Great job!");
+                    levelCompleteEl.classList.remove('hidden');
+                } else {
+                    gameState.winner = 'enemy';
+                    gameState.lives--;
+                    livesEl.textContent = gameState.lives;
+                    
+                    if (gameState.lives <= 0) {
+                        messageEl.textContent = "Game Over! Your exes got the best of you.";
+                        playSound('gameOver');
+                        speakMessage("Game over! You couldn't move on from your exes. Don't give up!");
+                        gameOverEl.classList.remove('hidden');
+                    } else {
+                        messageEl.textContent = "You lost this round! Try again to move on!";
+                        playSound('lose');
+                        speakMessage("You lost this race! Don't give up, try again!");
+                        setTimeout(() => {
+                            resetLevel();
+                        }, 2000);
+                    }
+                }
+                
+                clearInterval(gameState.timerInterval);
+                gameState.gameRunning = false;
+                pauseBtn.disabled = true;
+            }
+
+            // Reset current level
+            function resetLevel() {
+                initGame();
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                messageEl.textContent = "Ready to race again? Beat your exes this time!";
+            }
+
+            // Next level
+            function nextLevel() {
+                gameState.level++;
+                if (gameState.level > 100) {
+                    messageEl.textContent = "Congratulations! You've completed all levels and moved on completely!";
+                    speakMessage("Amazing! You've completed all levels and moved on completely from your past! You're a champion!");
+                    return;
+                }
+                
+                levelCompleteEl.classList.add('hidden');
+                initGame();
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                messageEl.textContent = `Level ${gameState.level}: Your exes are getting faster!`;
+                speakMessage(`Level ${gameState.level}. Your exes are getting faster, but so are you! You can do this!`);
+            }
+
+            // Restart game
+            function restartGame() {
+                gameState.level = 1;
+                gameState.lives = 3;
+                gameState.wins = 0;
+                gameOverEl.classList.add('hidden');
+                initGame();
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                messageEl.textContent = "New game started! Ready to move on from your exes?";
+                speakMessage("New game started! Ready to move on from your exes? Show them what you've got!");
+            }
+
+            // Toggle sound
+            function toggleSound() {
+                gameState.soundEnabled = !gameState.soundEnabled;
+                soundBtn.textContent = `Sound: ${gameState.soundEnabled ? 'ON' : 'OFF'}`;
+                
+                if (gameState.soundEnabled) {
+                    initAudio();
+                }
+            }
+
+            // Toggle pause
+            function togglePause() {
+                if (!gameState.gameRunning) return;
+                
+                gameState.gamePaused = !gameState.gamePaused;
+                pauseBtn.textContent = gameState.gamePaused ? 'Resume' : 'Pause';
+                
+                if (gameState.gamePaused) {
+                    messageEl.textContent = "Game Paused. Click Resume to continue.";
+                    speakMessage("Game paused. Take a breath, you're doing great!");
+                } else {
+                    messageEl.textContent = "Game Resumed! Keep racing!";
+                    speakMessage("Game resumed! Let's show those exes who's boss!");
+                }
+            }
+
+            // AI Voice message using Web Speech API
+            function speakMessage(message) {
+                if (!gameState.soundEnabled || !('speechSynthesis' in window)) {
+                    console.log(`AI Voice: ${message}`);
+                    return;
+                }
+                
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(message);
+                utterance.rate = 1.1;
+                utterance.pitch = 1;
+                utterance.volume = 0.8;
+                
+                // Try to use a female voice
+                const voices = window.speechSynthesis.getVoices();
+                const femaleVoice = voices.find(voice => 
+                    voice.name.includes('Female') || 
+                    voice.name.includes('Samantha') || 
+                    voice.name.includes('Google UK English Female')
+                );
+                
+                if (femaleVoice) {
+                    utterance.voice = femaleVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+
+            // Mouse movement control
+            gameBoard.addEventListener('mousemove', (e) => {
+                if (!gameState.gameRunning || gameState.finished || gameState.gamePaused) return;
+                
+                const rect = gameBoard.getBoundingClientRect();
+                const x = e.clientX - rect.left - 25; // Center the player on the cursor
+                const y = e.clientY - rect.top - 25;
+                
+                // Calculate player speed for engine sound
+                const dx = x - gameState.lastPosition.x;
+                const dy = y - gameState.lastPosition.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                gameState.playerSpeed = distance;
+                gameState.lastPosition = { x: gameState.playerPosition.x, y: gameState.playerPosition.y };
+                
+                // Play engine sound based on speed
+                if (distance > 2 && Math.random() < 0.3) {
+                    playSound('engine');
+                }
+                
+                // Check if the new position would collide with a wall
+                if (!checkWallCollision(x, y, 50, 50)) {
+                    gameState.playerPosition.x = x;
+                    gameState.playerPosition.y = y;
+                    updatePositions();
+                    
+                    // Check for checkpoint collision
+                    checkCheckpointCollision(gameState.playerPosition, player);
+                    
+                    // Check if reached finish line
+                    if (gameState.playerPosition.y <= 40) {
+                        finishRace(player);
+                    }
+                } else {
+                    // Collision sound
+                    playSound('collision');
+                }
+            });
+
+            // Event listeners
+            startBtn.addEventListener('click', startGame);
+            soundBtn.addEventListener('click', toggleSound);
+            pauseBtn.addEventListener('click', togglePause);
+            restartBtn.addEventListener('click', restartGame);
+            nextLevelBtn.addEventListener('click', nextLevel);
+
+            // Initialize the game
+            initGame();
+            
+            // Load voices for speech synthesis
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    // Voices loaded
+                };
+            }
+            
+            speakMessage("Welcome to Fast Love Fall! Race against your exes and move on! You can do this!");
+        });
+    </script>
+</body>
+</html>
